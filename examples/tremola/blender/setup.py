@@ -10,7 +10,7 @@ def cycles(samples, w, h):
     c.max_bounces=8; c.sample_clamp_indirect=6; c.caustics_reflective=False; c.caustics_refractive=False
     S.render.resolution_x=w; S.render.resolution_y=h; S.render.resolution_percentage=100; S.render.use_persistent_data=True
 def cam(loc, tgt, lens, dof=None, roll=0):
-    c=bpy.data.cameras.new('c'); o=bpy.data.objects.new('c',c); bpy.context.collection.objects.link(o); o.location=loc; c.lens=lens; c.sensor_width=36
+    c=bpy.data.cameras.new('c'); o=bpy.data.objects.new('c',c); bpy.context.collection.objects.link(o); o.location=loc; c.lens=lens; c.clip_end=20000; c.sensor_width=36
     o.rotation_euler=(Vector(tgt)-Vector(loc)).to_track_quat('-Z','Y').to_euler(); S.camera=o
     if dof: c.dof.use_dof=True; c.dof.focus_distance=(Vector(dof[0])-Vector(loc)).length; c.dof.aperture_fstop=dof[1]
     return o
@@ -20,3 +20,7 @@ def area(loc, tgt, sx, sy, p, col=(1,1,1), cam_vis=False):
 def shot(path): S.render.filepath=path; bpy.ops.render.render(write_still=True)
 def world(col, s):
     w=S.world or bpy.data.worlds.new('w'); S.world=w; w.use_nodes=True; b=w.node_tree.nodes['Background']; b.inputs[0].default_value=(*col,1); b.inputs[1].default_value=s
+def ausschnitt():
+    """Schnelltest: AUSSCHNITT=x0,x1,y0,y1 (0..1, unten links) rendert nur diesen Teil"""
+    if os.environ.get('AUSSCHNITT'):
+        r=S.render; r.use_border=r.use_crop_to_border=True; r.border_min_x,r.border_max_x,r.border_min_y,r.border_max_y=map(float,os.environ['AUSSCHNITT'].split(','))

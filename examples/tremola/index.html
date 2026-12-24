@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Albula Tremola GT</title>
-<meta name="claude:search" content="Landingpage für den fiktiven Gran Turismo Albula Tremola GT. Man kann das Auto in 360 Grad drehen, zwischen drei Lackfarben wechseln, Occasionen und Fahrtermine ansehen und ein Probefahrt-Formular ausfüllen. Dunkles, filmisches Automobil-Design mit randlosen 3D-Renderings und roten Akzenten. Auch: Autowebsite, Sportwagen, Konfigurator, Produktseite.">
+<meta name="claude:search" content="Landingpage für den fiktiven Gran Turismo Albula Tremola GT. Man kann das Auto in 360 Grad drehen, zwischen drei Lackfarben wechseln, Occasionen und Fahrtermine ansehen und ein Probefahrt-Formular ausfüllen. Im Titelbild lässt sich zwischen Dämmerung und Nacht umschalten. Dunkles, filmisches Automobil-Design mit randlosen 3D-Renderings und roten Akzenten. Auch: Autowebsite, Sportwagen, Konfigurator, Produktseite.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Albula Tremola GT: Gran Turismo mit Frontmotor und Hinterradantrieb. Demo-Landingpage nach design-md/ferrari/DESIGN.md.">
 <style>
@@ -69,6 +69,12 @@ nav a{border-bottom:1px solid transparent}nav a:hover{border-color:var(--ink)}
 .hero{position:relative;height:calc(100svh - 64px);min-height:560px;max-height:1000px;overflow:hidden;background:var(--canvas)}
 .hero img{width:100%;height:100%;object-fit:cover;object-position:50% 40%;animation:settle var(--slow) var(--ease) both}
 @keyframes settle{from{transform:scale(1.05)}}
+.hero .night{position:absolute;inset:0;opacity:0;transition:opacity 900ms ease}
+.hero .night.on{opacity:1}
+.light-switch{position:absolute;z-index:2;top:var(--sm);right:max(var(--gutter),calc((100vw - 1280px)/2));display:flex;background:var(--canvas)}
+.light-switch button{height:48px;padding:0 20px;background:none;border:1px solid transparent;cursor:pointer;color:var(--body);font-size:13px;font-weight:600;letter-spacing:.65px;text-transform:uppercase}
+.light-switch button:hover{color:var(--ink)}
+.light-switch [aria-pressed=true]{color:var(--ink);border-color:var(--ink)}
 .hero::after,.cinema::after{content:"";position:absolute;inset:auto 0 0;height:50%;background:linear-gradient(180deg,#18181800,#181818b0 62%,#181818);pointer-events:none}
 .over{position:absolute;inset:auto 0 0;z-index:1;padding-bottom:var(--lg)}
 .over .wrap{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:var(--sm) var(--lg)}
@@ -181,6 +187,7 @@ dialog .top{display:flex;justify-content:space-between;align-items:start;gap:var
 @media(max-width:640px){
   :root{--gutter:var(--xs);--xxl:64px;--xl:48px}
   h1{font-size:40px;letter-spacing:-.8px}h2{font-size:28px}
+  .light-switch{top:var(--xs);right:auto;left:var(--gutter)}.light-switch button{padding:0 14px}
   .over{padding-bottom:var(--md)}.over .actions,.over .actions .btn{width:100%}
   .btn{padding-inline:20px}
   .cinema img{height:100vw;min-height:0;object-position:38% 50%}.cinema::after{inset:50vw 0 auto;height:50vw}.cinema .over{position:relative;margin-top:-8px}
@@ -211,8 +218,10 @@ dialog .top{display:flex;justify-content:space-between;align-items:start;gap:var
   <section class="hero">
     <picture>
       <source media="(max-width:640px)" srcset="assets/hero-tall.webp">
-      <img src="assets/hero.webp" width="2400" height="1350" alt="Roter Gran Turismo in einer Lawinengalerie, hinter den Betonpfeilern liegen Bergkämme im Dunst" fetchpriority="high">
+      <img src="assets/hero.webp" width="2560" height="1440" alt="Roter Gran Turismo mit klingenförmigen Scheinwerfern in einer Lawinengalerie, hinter den Betonpfeilern verschneite Berge" fetchpriority="high">
     </picture>
+    <picture class="night" id="night" aria-hidden="true"></picture>
+    <div class="light-switch" id="light" role="group" aria-label="Lichtstimmung"><button type="button" aria-pressed="true">Dämmerung</button><button type="button" aria-pressed="false">Nacht</button></div>
     <div class="over"><div class="wrap">
       <div>
         <h1>Tremola GT</h1>
@@ -230,14 +239,14 @@ dialog .top{display:flex;justify-content:space-between;align-items:start;gap:var
       <h2>Einmal rundherum</h2>
       <p>Mit der Maus oder dem Finger ziehen. Drei Lacke stehen ab Werk zur Wahl.</p>
     </div>
-    <div class="stage" id="stage"><canvas id="car" width="1200" height="600" role="img" aria-label="Tremola GT, drehbare Studioansicht"></canvas></div>
+    <div class="stage" id="stage"><canvas id="car" width="1280" height="640" role="img" aria-label="Tremola GT, drehbare Studioansicht"></canvas></div>
     <div class="controls">
       <div class="finish" id="finish" role="group" aria-label="Lackfarbe">
         <button type="button" data-f="rosso" aria-pressed="true"><i style="--c:#b3140b"></i>Passrot</button>
         <button type="button" data-f="grigio" aria-pressed="false"><i style="--c:#73777a"></i>Granit</button>
         <button type="button" data-f="bianco" aria-pressed="false"><i style="--c:#e9e9e6"></i>Firn</button>
       </div>
-      <input type="range" id="angle" min="0" max="350" step="10" value="40" aria-label="Drehwinkel in Grad">
+      <input type="range" id="angle" min="0" max="355" step="5" value="40" aria-label="Drehwinkel in Grad">
       <span class="deg" id="deg">40°</span>
     </div>
     <dl class="specs">
@@ -255,16 +264,16 @@ dialog .top{display:flex;justify-content:space-between;align-items:start;gap:var
 
   <section id="details">
     <div class="cinema">
-      <img src="assets/rear.webp" width="2000" height="1125" loading="lazy" alt="Heckansicht des Tremola GT mit durchgehendem Leuchtband">
+      <img src="assets/rear.webp" width="2400" height="1350" loading="lazy" alt="Heckansicht des Tremola GT mit kantigem Schlusslicht, Diffusor und vier Endrohren">
       <div class="over"><div class="wrap"><div>
         <h2>Das Heck endet in einer Kante</h2>
         <p class="lead">Sie ersetzt den Spoiler und drückt bei 250 km/h mit 90 Kilogramm auf die Hinterachse.</p>
       </div></div></div>
     </div>
     <div class="band"><div class="wrap"><ul class="cards">
-      <li><img src="assets/lamp.webp" width="960" height="1200" loading="lazy" alt="Tagfahrlicht als schmale Linie in der Front"><h3>Tagfahrlicht, 13 Millimeter hoch</h3><p>Die Lichtlinie sitzt in einer schwarzen Fuge und folgt der Wölbung der Front.</p></li>
-      <li><img src="assets/wheel.webp" width="960" height="1200" loading="lazy" alt="Vorderrad mit sieben Doppelspeichen"><h3>Geschmiedete Räder, sieben Doppelspeichen</h3><p>21 Zoll, 9.8 Kilogramm pro Rad. Dahinter arbeitet eine Bremse aus Karbonkeramik.</p></li>
-      <li><img src="assets/tail.webp" width="960" height="1200" loading="lazy" alt="Rückleuchte und Schriftzug am Heck"><h3>Rückleuchte ohne Unterbruch</h3><p>Ein einziges Leuchtband läuft von Radhaus zu Radhaus. Darunter steht nur der Name.</p></li>
+      <li><img src="assets/lamp.webp" width="1120" height="1400" loading="lazy" alt="Klingenförmiger Scheinwerfer mit vier Modulen über dem Wabengrill"><h3>Scheinwerfer als Klinge</h3><p>Vier Projektionsmodule sitzen unter einer Lichtlinie, die aussen nach unten abknickt. Das Glas liegt bündig in der Karosserie.</p></li>
+      <li><img src="assets/wheel.webp" width="1120" height="1400" loading="lazy" alt="Vorderrad mit fünf Doppelspeichen, gelochter Bremsscheibe und rotem Bremssattel"><h3>Geschmiedete Räder, fünf Doppelspeichen</h3><p>21 Zoll, 9.8 Kilogramm pro Rad. Dahinter liegen gelochte Bremsscheiben aus Karbonkeramik.</p></li>
+      <li><img src="assets/tail.webp" width="1120" height="1400" loading="lazy" alt="Schlusslicht mit zwei Lichtlinien hinter Rauchglas"><h3>Schlusslicht in zwei Ebenen</h3><p>Zwei Lichtlinien liegen versetzt hinter Rauchglas und knicken an den Ecken ab. Darunter steht nur der Name.</p></li>
     </ul></div></div>
   </section>
 
@@ -328,7 +337,7 @@ const cars=[
   ['car-basalt','Tremola GT','Basalt',2024,"21'900","219'000"],
   ['car-firn','Tremola GT','Firn',2025,"5'100","256'000"],
   ['car-passrot','Tremola GT Clubsport','Passrot',2026,"1'200","312'000"]];
-$('#listing').innerHTML=cars.map(([img,name,lack,year,km,chf])=>`<li><img src="assets/${img}.webp" width="960" height="640" loading="lazy" alt="${name} in ${lack}"><div><h3>${name}</h3><p>${lack}, ${year}<br>${km} km</p><b>CHF ${chf}</b><button class="btn text" type="button" data-book="Occasion: ${name}, ${lack} ${year}">Anfragen</button></div></li>`).join('');
+$('#listing').innerHTML=cars.map(([img,name,lack,year,km,chf])=>`<li><img src="assets/${img}.webp" width="1080" height="720" loading="lazy" alt="${name} in ${lack}"><div><h3>${name}</h3><p>${lack}, ${year}<br>${km} km</p><b>CHF ${chf}</b><button class="btn text" type="button" data-book="Occasion: ${name}, ${lack} ${year}">Anfragen</button></div></li>`).join('');
 const dates=[
   ['2027-04-17','Samstag, 17. April','Julierpass','Tiefencastel bis Silvaplana, 44 km',0],
   ['2027-05-29','Samstag, 29. Mai','Berninapass','Pontresina bis Poschiavo, 34 km',2],
@@ -356,27 +365,40 @@ dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 form.onsubmit=e=>{e.preventDefault();ok.textContent=`Danke, ${$('#b-name').value}. Das ist eine Demo, es wurde nichts verschickt.`;form.reset();form.style.display='none'};
 $('#news').onsubmit=e=>{e.preventDefault();e.target.reset();e.target.style.display='none';$('#news-ok').textContent='Danke. Das ist eine Demo, die Adresse wurde nicht gespeichert.'};
 
-/* 360-Grad-Ansicht: 36 Renderings pro Lack, 10 Grad Schritt */
-const N=36,cv=$('#car'),cx=cv.getContext('2d'),range=$('#angle'),deg=$('#deg'),stage=$('#stage'),sets={};
-let finish='rosso',pos=4,shown=null,fade=0;
-const mod=i=>((Math.round(i)%N)+N)%N;
-function frame(f,i){
-  const s=sets[f]??={};if(s[i])return s[i];
-  const im=new Image();im.onload=()=>{im.ok=1;if(f===finish&&i===mod(pos))draw()};im.src=`assets/turn/${f}-${String(i*10).padStart(3,'0')}.webp`;return s[i]=im;
+/* Dämmerung oder Nacht: zweites Rendering erst laden, wenn die Seite steht */
+const night=$('#night'),light=$('#light');
+const loadNight=()=>{if(!night.firstChild)night.innerHTML='<source media="(max-width:640px)" srcset="assets/hero-tall-nacht.webp"><img src="assets/hero-nacht.webp" alt="">'};
+addEventListener('load',()=>setTimeout(loadNight,600));
+light.onclick=async e=>{
+  const b=e.target.closest('button');if(!b)return;const on=b===light.lastElementChild;
+  $$('button',light).forEach(x=>x.setAttribute('aria-pressed',x===b));
+  if(on){loadNight();await $('img',night).decode().catch(()=>{})}
+  night.classList.toggle('on',light.lastElementChild.getAttribute('aria-pressed')==='true');
+};
+
+/* 360-Grad-Ansicht: 72 Renderings pro Lack in 5-Grad-Schritten, je sechs in einem Bild (2 x 3) */
+const N=72,STEP=5,W=1280,H=640,cv=$('#car'),cx=cv.getContext('2d'),range=$('#angle'),deg=$('#deg'),stage=$('#stage'),sets={};
+let finish='rosso',pos=8,shown=null,fade=0;
+const mod=i=>((Math.round(i)%N)+N)%N,sheetOf=i=>Math.floor(i/6);
+function sheet(f,k){
+  const s=sets[f]??={};if(s[k])return s[k];
+  const im=new Image();im.onload=()=>{im.ok=1;if(f===finish&&k===sheetOf(mod(pos)))draw()};im.src=`assets/turn/${f}-${String(k).padStart(2,'0')}.webp`;return s[k]=im;
 }
+const paint=(im,i,a=1)=>{const c=i%6;cx.globalAlpha=a;cx.drawImage(im,c%2*W,(c>>1)*H,W,H,0,0,W,H);cx.globalAlpha=1};
 function draw(){
-  const i=mod(pos),im=frame(finish,i);range.value=i*10;deg.textContent=i*10+'°';
+  const i=mod(pos),im=sheet(finish,sheetOf(i));range.value=i*STEP;deg.textContent=i*STEP+'°';
   if(!im.ok)return;                       // letztes Bild bleibt stehen, bis das neue da ist
-  const swap=shown&&shown.f!==finish&&!calm;
-  if(swap){const old=shown.im,t0=performance.now(),id=++fade;
-    const step=t=>{if(id!==fade)return;const k=Math.min(1,(t-t0)/280);cx.globalAlpha=1;cx.drawImage(old,0,0,1200,600);cx.globalAlpha=k;cx.drawImage(im,0,0,1200,600);cx.globalAlpha=1;if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step);
-  }else{fade++;cx.drawImage(im,0,0,1200,600)}
-  shown={f:finish,im};
+  const old=shown,id=++fade;
+  if(old&&old.f!==finish&&!calm){
+    const t0=performance.now(),step=t=>{if(id!==fade)return;const k=Math.min(1,(t-t0)/280);paint(old.im,old.i);paint(im,i,k);if(k<1)requestAnimationFrame(step)};
+    requestAnimationFrame(step);
+  }else paint(im,i);
+  shown={f:finish,im,i};
 }
-function loadAll(f){for(let k=0;k<N;k++)frame(f,mod(pos+(k%2?-1:1)*Math.ceil(k/2)))}
+function loadAll(f){const c=sheetOf(mod(pos));for(let k=0;k<12;k++)sheet(f,(c+(k%2?-1:1)*Math.ceil(k/2)+12)%12)}
 let spin=0,touched=calm;
 const stop=()=>{touched=true;cancelAnimationFrame(spin)};
-range.oninput=()=>{stop();pos=range.value/10;draw()};
+range.oninput=()=>{stop();pos=range.value/STEP;draw()};
 let grab=null;
 stage.onpointerdown=e=>{if(e.button)return;stop();grab={x:e.clientX,p:pos};stage.setPointerCapture(e.pointerId)};
 stage.onpointermove=e=>{if(!grab)return;pos=grab.p+(e.clientX-grab.x)/stage.clientWidth*N*.8;draw()};
@@ -391,8 +413,8 @@ const seen=new IntersectionObserver(([e])=>{
   if(!e.isIntersecting)return;seen.disconnect();loadAll(finish);
   const wait=()=>{                        // einmal eindrehen, sobald alle Bilder geladen sind
     if(touched||finish!=='rosso')return;
-    if(Object.values(sets.rosso).filter(i=>i.ok).length<N){setTimeout(wait,120);return}
-    const t0=performance.now(),from=pos-14,to=pos;
+    if(Object.values(sets.rosso).filter(i=>i.ok).length<12){setTimeout(wait,120);return}
+    const t0=performance.now(),from=pos-28,to=pos;
     const go=t=>{const k=Math.min(1,(t-t0)/2400);pos=from+(to-from)*(1-(1-k)**4);draw();if(k<1)spin=requestAnimationFrame(go);else pos=mod(pos)};
     spin=requestAnimationFrame(go);
   };wait();
