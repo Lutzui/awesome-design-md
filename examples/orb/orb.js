@@ -1,6 +1,7 @@
 /* Vela: Sprachassistenten-Kugel in reinem WebGL2, ohne Bibliothek.
    const orb = createOrb(canvas);  orb.state = 'listen';  orb.level = 0..1;  orb.bands = Float32Array(16)  */
 const STATES = ['idle', 'listen', 'think', 'speak'];
+const isColor = h => /^#[0-9a-f]{6}$/i.test(h);
 const hex = h => [1, 3, 5].map(i => (parseInt(h.slice(i, i + 2), 16) / 255) ** 2.2);
 
 const COMMON = `#version 300 es
@@ -67,8 +68,9 @@ SHADERS.down[0] = SHADERS.up[0] = SHADERS.final[0] = SHADERS.quad[0];
 function createOrb(canvas, opts = {}) {
   const gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, powerPreference: 'high-performance' });
   if (!gl) return null;
-  const half = gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float');
-  const P = {};
+  let half, P, targets = [], W = 0, H = 0, lost = false;
+  function build() {                                          // auch nach einem Grafik-Reset erneut aufgerufen
+  half = gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'); P = {}; targets = []; W = H = 0;
   for (const [name, [v, f]] of Object.entries(SHADERS)) {
     const p = gl.createProgram();
     for (const [type, src] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) {
@@ -81,7 +83,10 @@ function createOrb(canvas, opts = {}) {
     P[name] = { p, u };
   }
   gl.bindVertexArray(gl.createVertexArray());
-  let targets = [], W = 0, H = 0;
+  }
+  build();
+  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true; });
+  canvas.addEventListener('webglcontextrestored', () => { build(); lost = false; });
   const target = (w, h) => {
     const tex = gl.createTexture(), fb = gl.createFramebuffer(); gl.bindTexture(gl.TEXTURE_2D, tex);
     gl.texImage2D(gl.TEXTURE_2D, 0, half ? gl.RGBA16F : gl.RGBA8, w, h, 0, gl.RGBA, half ? gl.HALF_FLOAT : gl.UNSIGNED_BYTE, null);
@@ -95,7 +100,11 @@ function createOrb(canvas, opts = {}) {
     targets.forEach(t => { gl.deleteTexture(t.tex); gl.deleteFramebuffer(t.fb); });
     targets = [target(w, h)]; for (let i = 1; i < 7; i++) targets.push(target(Math.max(2, w >> i), Math.max(2, h >> i)));
   }
-  const orb = { state: 'idle', level: 0, bands: new Float32Array(16), form: 'dots', c1: '#ff4a2b', c2: '#ffc7a8', glow: 1, tempo: 1, calm: false, yaw: 0, running: false };
+  let state = 'idle', c1 = '#ff4a2b', c2 = '#ffc7a8', raf = 0;
+  const orb = {
+    get state() { return state; }, set state(s) { if (STATES.includes(s)) state = s; },
+    get c1() { return c1; }, set c1(v) { if (isColor(v)) c1 = v; }, get c2() { return c2; }, set c2(v) { if (isColor(v)) c2 = v; },
+    level: 0, bands: new Float32Array(16), form: 'dots', glow: 1, tempo: 1, calm: false, yaw: 0, running: false };
   const W4 = [1, 0, 0, 0]; let ph = 0, spin = 0, swirl = 0, lvl = 0, last = 0;
   const cur = { c1: hex(orb.c1), c2: hex(orb.c2) };
   // Ringe je Zustand: Radius, Strichlänge, Ausschlag, Deckkraft
@@ -121,7 +130,7 @@ function createOrb(canvas, opts = {}) {
     roll.forEach((v, n) => roll[n] = v + dt * orb.tempo * [.10, -.16, .22][n] * (1 - .9 * (W4[1] + W4[3])));
   };
   orb.draw = () => {
-    resize(); gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); to(targets[0]); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+    if (lost) return; resize(); gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); to(targets[0]); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
     let u = use('quad'); gl.uniform1f(u.plasma, orb.form === 'plasma' ? 1 : 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     if (orb.form === 'dots') { u = use('dots'); gl.uniform1f(u.count, 11000); gl.drawArrays(gl.POINTS, 0, 11000); }
     if (orb.form === 'lines') { u = use('lines'); gl.uniform1f(u.rows, 72); gl.uniform1f(u.segs, 200); gl.drawArrays(gl.LINES, 0, 72 * 200 * 2); }
@@ -133,8 +142,8 @@ function createOrb(canvas, opts = {}) {
     u = use('final'); to(null); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, targets[0].tex); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, targets[1].tex);
     gl.uniform1i(u.s, 0); gl.uniform1i(u.b, 1); gl.uniform1f(u.expo, 1.25 * orb.glow); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.activeTexture(gl.TEXTURE0);
   };
-  const loop = now => { if (!orb.running) return; orb.onframe?.(now / 1000); orb.step((now - last) / 1000 || 0); last = now; orb.draw(); requestAnimationFrame(loop); };
-  orb.start = () => { if (!orb.running) { orb.running = true; last = performance.now(); requestAnimationFrame(loop); } };
-  orb.stop = () => { orb.running = false; };
+  const loop = now => { if (!orb.running) return; orb.onframe?.(now / 1000); orb.step((now - last) / 1000 || 0); last = now; orb.draw(); raf = requestAnimationFrame(loop); };
+  orb.start = () => { if (!orb.running) { orb.running = true; last = performance.now(); raf = requestAnimationFrame(loop); } };
+  orb.stop = () => { orb.running = false; cancelAnimationFrame(raf); };
   return orb;
 }
