@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<title>Vela Sprachassistent</title>
+<meta name="claude:search" content="Demo einer animierten Sprachassistenten-Kugel im Stil von Jarvis für Streamer, Gamer und Smarthome. Man wechselt zwischen vier Zuständen (Bereit, Hört zu, Denkt nach, Spricht), spielt Begrüssungen und Beispielbefehle ab und passt Farben, Form und Namen an. Dunkle Oberfläche mit leuchtender WebGL-Kugel und Lichtringen. Auch: Voice Orb, KI-Assistent, Overlay.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:"Instrument Sans";src:url(assets/instrument-sans.woff2) format("woff2");font-weight:400 700;font-display:swap}
+:root{color-scheme:dark;--c1:#ff4a2b;--c2:#ffc7a8;--bg:color-mix(in oklab,var(--c1) 6%,#0a0a0b);--panel:color-mix(in oklab,var(--c1) 7%,#151517);--line:color-mix(in oklab,var(--c2) 16%,transparent);--ink:#f4f3f1;--dim:#a3a19e;--on:#0b0b0c}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100svh;background:var(--bg);color:var(--ink);font:400 16px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip;transition:background-color .6s}
+h1,h2,p,ul{margin:0;padding:0}ul{list-style:none}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--c2);outline-offset:3px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+.app{display:grid;grid-template:"top top top" auto "skills stage tune" 1fr/300px minmax(0,1fr) 300px;min-height:100svh;padding:0 32px;overflow-x:clip}
+header{grid-area:top;display:flex;align-items:center;justify-content:space-between;gap:16px;height:80px}
+h1{font-size:20px;font-weight:600;line-height:1}
+.seg{display:inline-flex;padding:4px;border-radius:99px;background:var(--panel)}
+.seg button{height:44px;padding:0 20px;border:0;border-radius:99px;background:none;color:var(--dim);font-weight:500;white-space:nowrap;transition:background-color .25s,color .25s}
+.seg button:hover{color:var(--ink)}
+.seg [aria-pressed=true],.seg [aria-pressed=true]:hover{background:var(--c2);color:var(--on)}
+
+/* Bühne */
+.stage{grid-area:stage;display:flex;flex-direction:column;align-items:center;padding-bottom:32px}
+.orb{position:relative;flex:1;width:100%;min-height:320px}
+.orb canvas{position:absolute;left:50%;top:50%;height:148%;aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none;-webkit-mask-image:radial-gradient(closest-side,#000 66%,transparent);mask-image:radial-gradient(closest-side,#000 66%,transparent)}
+.hit{position:absolute;left:50%;top:50%;height:76%;aspect-ratio:1;transform:translate(-50%,-50%);border:0;border-radius:50%;background:none;touch-action:pan-y}
+.say{position:relative;min-height:128px;width:100%;max-width:680px;padding:0 8px;text-align:center}
+.say .you{min-height:24px;color:var(--dim)}
+.say .vela{font-size:clamp(22px,2.3vw,30px);font-weight:500;line-height:1.3;text-wrap:balance}
+.say .vela span{opacity:.34;transition:opacity .18s}.say .vela span.on{opacity:1}
+.states{position:relative;margin-top:20px}
+.greet{position:relative;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:16px}
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 18px;border:1px solid var(--line);border-radius:99px;background:none;transition:background-color .2s,border-color .2s}
+.pill:hover{background:var(--panel);border-color:var(--c2)}
+
+/* Seiten */
+aside h2,section h2{font-size:16px;font-weight:600}
+.skills{grid-area:skills;align-self:center}
+.skills li button{display:grid;grid-template-columns:1fr auto;gap:0 12px;align-items:baseline;width:100%;padding:13px 0;border:0;border-bottom:1px solid var(--line);background:none;text-align:left}
+.skills li:first-child button{border-top:1px solid var(--line)}
+.skills ul{margin:12px 0}
+.skills b{font-weight:500}
+.skills i{font-style:normal;color:var(--c2);text-align:right}
+.skills q{grid-column:1/-1;color:var(--dim);font-size:14px;quotes:"«" "»"}
+.skills li button:hover q,.skills li.run q{color:var(--ink)}
+.note{color:var(--dim);font-size:14px}
+.tune{grid-area:tune;align-self:center;display:grid;gap:22px}
+.row{display:grid;gap:10px}
+.swatches{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.swatches button{aspect-ratio:1;border:0;border-radius:50%;background:radial-gradient(circle at 34% 30%,var(--b),var(--a) 62%,color-mix(in oklab,var(--a) 45%,#000));box-shadow:0 0 0 3px var(--bg),0 0 0 4px transparent;transition:box-shadow .2s}
+.swatches [aria-pressed=true]{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.color{display:flex;align-items:center;gap:10px;height:44px;padding:0 14px 0 8px;border:1px solid var(--line);border-radius:99px;font-size:15px;cursor:pointer}
+.color:hover{border-color:var(--c2)}
+.color:focus-within{outline:2px solid var(--c2);outline-offset:3px}
+input[type=color]{appearance:none;-webkit-appearance:none;flex:none;width:28px;height:28px;padding:0;border:0;border-radius:50%;background:none;cursor:pointer;outline:0}
+input[type=color]::-webkit-color-swatch-wrapper{padding:0}input[type=color]::-webkit-color-swatch{border:0;border-radius:50%}input[type=color]::-moz-color-swatch{border:0;border-radius:50%}
+.tune .seg{display:flex}.tune .seg button{flex:1;padding:0 8px}
+.slide{display:grid;grid-template-columns:104px 1fr;align-items:center}
+input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:44px;margin:0;background:none;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:2px;border-radius:2px;background:var(--line)}input[type=range]::-moz-range-track{height:2px;background:var(--line)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-9px;border:0;border-radius:50%;background:var(--c2)}input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radius:50%;background:var(--c2)}
+.text{display:grid;gap:4px;font-size:14px;color:var(--dim)}
+.text input{width:100%;height:44px;padding:0 16px;border:1px solid var(--line);border-radius:99px;background:none;color:var(--ink);font-size:16px}
+.check{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer}
+.check input{appearance:none;-webkit-appearance:none;flex:none;width:44px;height:26px;margin:0;border-radius:99px;background:var(--line);position:relative;cursor:pointer;transition:background-color .2s}
+.check input::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:var(--ink);transition:transform .2s,background-color .2s}
+.check input:checked{background:var(--c2)}.check input:checked::after{transform:translateX(18px);background:var(--on)}
+
+/* Nur die Kugel, transparent: index.html#overlay als OBS-Browserquelle */
+.overlay,.overlay body{background:transparent}
+.overlay .app{display:block;padding:0}.overlay :is(header,.skills,.tune,.states,.greet,.say){display:none}
+.overlay .stage{padding:0;height:100svh}.overlay .orb canvas{height:min(100vw,100svh)}
+
+@media(max-width:1180px){
+  .app{grid-template:"top top" auto "stage stage" auto "skills tune" auto/1fr 1fr;gap:0 48px;padding-bottom:48px}
+  .orb{flex:none;height:min(56svh,520px)}.skills,.tune{align-self:start;padding-top:24px}
+}
+@media(max-width:700px){
+  .app{display:flex;flex-direction:column;padding:0 16px 40px}
+  header{height:72px}header .seg button{padding:0 14px}
+  .orb{height:min(46svh,360px)}.orb canvas{height:auto;width:max(118%,460px)}
+  .states{display:flex;width:100%}.states button{flex:1;padding:0 4px;font-size:15px}
+  .greet .pill{flex:1;padding:0 4px;font-size:15px;white-space:nowrap}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1 id="brand">Vela</h1>
+    <div class="seg" id="profile" role="group" aria-label="Profil"><button type="button" data-v="stream" aria-pressed="true">Stream</button><button type="button" data-v="home" aria-pressed="false">Zuhause</button></div>
+  </header>
+
+  <main class="stage">
+    <div class="orb" id="orb"><canvas id="gl"></canvas><button class="hit" id="hit" type="button" aria-label="Kugel antippen und Beispiel sprechen"></button></div>
+    <div class="say" aria-live="polite"><p class="you" id="you"></p><p class="vela" id="vela"></p></div>
+    <div class="seg states" id="states" role="group" aria-label="Zustand"><button type="button" data-v="idle" aria-pressed="true">Bereit</button><button type="button" data-v="listen" aria-pressed="false">Hört zu</button><button type="button" data-v="think" aria-pressed="false">Denkt nach</button><button type="button" data-v="speak" aria-pressed="false">Spricht</button></div>
+    <div class="greet" id="greet" role="group" aria-label="Begrüssungen"></div>
+  </main>
+
+  <aside class="skills">
+    <h2 id="skills-t">Im Stream</h2>
+    <ul id="skills"></ul>
+    <p class="note">Antippen spielt den ganzen Ablauf. Geräte, Chat und Werte sind Demo-Daten, es ist noch nichts verbunden.</p>
+  </aside>
+
+  <section class="tune" aria-label="Anpassen">
+    <div class="row"><h2>Farben</h2>
+      <div class="swatches" id="swatches"></div>
+      <div class="two"><label class="color"><input type="color" id="c1" value="#ff4a2b">Kern</label><label class="color"><input type="color" id="c2" value="#ffc7a8">Hülle</label></div>
+    </div>
+    <div class="row"><h2>Form</h2>
+      <div class="seg" id="form" role="group" aria-label="Form"><button type="button" data-v="dots" aria-pressed="true">Partikel</button><button type="button" data-v="lines" aria-pressed="false">Fäden</button><button type="button" data-v="plasma" aria-pressed="false">Plasma</button></div>
+      <div><label class="slide">Leuchtkraft<input type="range" id="glow" min="0.5" max="1.7" step="0.05" value="1"></label><label class="slide">Tempo<input type="range" id="tempo" min="0.4" max="1.8" step="0.05" value="1"></label></div>
+    </div>
+    <div class="row"><h2>Stimme und Name</h2>
+      <div class="two"><label class="text">Assistent<input id="bot" maxlength="14" autocomplete="off" value="Vela"></label><label class="text">Du<input id="me" maxlength="18" autocomplete="off" value="Alex"></label></div>
+      <label class="check"><input type="checkbox" id="voice" checked>Laut sprechen</label>
+      <button class="pill" id="mic" type="button" hidden>Mikrofon verwenden</button>
+      <button class="pill" id="obs" type="button" hidden>OBS-Link kopieren</button>
+      <p class="note" id="hint" role="status"></p>
+    </div>
+  </section>
+</div>
+
+<script src="orb.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],root=document.documentElement;
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,wait=ms=>new Promise(r=>setTimeout(r,ms));
+const part=()=>{const h=new Date().getHours();return h<5?'Gute Nacht':h<11?'Guten Morgen':h<18?'Hallo':'Guten Abend'};
+
+/* ---- Inhalte ---- */
+const PALETTES=[['Glut','#ff4a2b','#ffc7a8'],['Gletscher','#1f8fff','#c9efff'],['Arve','#12b981','#c8ffe3'],['Neon','#ff2e93','#3df0ff'],['Flieder','#8f5bff','#eadcff'],['Mondlicht','#9aa7b8','#ffffff']];
+const GREET={ // drei Begrüssungen je Profil
+  stream:[()=>`Hey ${me()}. Dein Setup ist bereit. Soll ich den Stream starten?`,()=>`Willkommen zurück, ${me()}. Mikrofon und Kamera sind noch aus.`,()=>`${part()}, ${me()}. Zwei Freunde sind online und warten in der Lobby.`],
+  home:[()=>`Willkommen zuhause, ${me()}. Im Wohnzimmer sind es 21 Grad.`,()=>`${part()}, ${me()}. Soll ich das Licht für dich anpassen?`,()=>`Schön, bist du da, ${me()}. Die Haustür ist jetzt abgeschlossen.`]};
+// Name, Startwert, dann abwechselnd [Befehl, Antwort, neuer Wert]
+const SKILLS={
+  stream:[['Stream','Offline',['Starte den Stream.','In zehn Sekunden bist du live. Viel Spass.','Live'],['Beende den Stream.','Der Stream ist beendet. Zwei Stunden, starke Runde.','Offline']],
+    ['Szene','Gameplay',['Wechsle auf die Pausenszene.','Die Pausenszene ist jetzt zu sehen.','Pause'],['Zurück ins Spiel.','Gameplay ist wieder im Bild.','Gameplay']],
+    ['Mikrofon','An',['Mach mein Mikrofon stumm.','Dein Mikrofon ist stumm.','Stumm'],['Mikrofon wieder an.','Man hört dich wieder.','An']],
+    ['Clips','0 heute',['Clip das!','Die letzten 30 Sekunden sind gespeichert.','1 heute'],['Clip das!','Gespeichert. Das ist dein zweiter Clip heute.','2 heute']],
+    ['Chat','Still',['Lies mir den Chat vor.','Drei neue Fragen. Die erste lautet: Welche Maus benutzt du?','Wird vorgelesen'],['Chat wieder still.','Okay, ich lese nichts mehr vor.','Still']]],
+  home:[['Licht Wohnzimmer','80 %',['Dimm das Licht im Wohnzimmer.','Das Licht ist auf 30 Prozent.','30 %'],['Mach es wieder heller.','Das Licht ist auf 80 Prozent.','80 %']],
+    ['Heizung','21 °C',['Mir ist kalt.','Ich stelle auf 22 Grad. In etwa zwanzig Minuten wird es wärmer.','22 °C'],['Jetzt ist es zu warm.','Ich gehe zurück auf 21 Grad.','21 °C']],
+    ['Storen','Offen',['Storen runter.','Die Storen fahren runter.','Geschlossen'],['Storen hoch.','Die Storen fahren hoch.','Offen']],
+    ['Haustür','Offen',['Ist die Haustür zu?','Sie war noch offen. Ich habe abgeschlossen.','Abgeschlossen'],['Schliess die Tür auf.','Die Haustür ist offen.','Offen']],
+    ['Musik','Aus',['Spiel etwas Ruhiges.','Ruhiger Jazz läuft in der Küche.','Jazz, Küche'],['Musik aus.','Die Musik ist aus.','Aus']]]};
+
+/* ---- Einstellungen: gespeichert im Browser, für OBS auch über die Adresse ---- */
+const KEY='vela-orb',DEF={profile:'stream',c1:'#ff4a2b',c2:'#ffc7a8',form:'dots',glow:1,tempo:1,bot:'Vela',me:'Alex',voice:true};
+let cfg={...DEF};try{Object.assign(cfg,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
+const qs=new URLSearchParams(location.search);for(const k of ['c1','c2'])if(/^[0-9a-f]{6}$/i.test(qs.get(k)||''))cfg[k]='#'+qs.get(k);
+if(['dots','lines','plasma'].includes(qs.get('form')))cfg.form=qs.get('form');for(const k of ['glow','tempo'])if(+qs.get(k)>0)cfg[k]=Math.min(2,+qs.get(k));
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(cfg))}catch{}};
+const me=()=>cfg.me.trim()||'du';
+const overlay=location.hash==='#overlay';root.classList.toggle('overlay',overlay);
+
+/* ---- Kugel ---- */
+const orb=createOrb($('#gl'));
+if(orb)orb.calm=calm;else{$('#gl').remove();$('#vela').textContent='Dieser Browser unterstützt kein WebGL 2. Ohne WebGL 2 kann die Kugel nicht gezeichnet werden.'}
+const O=orb||{state:'idle',level:0,bands:new Float32Array(16)};
+const press=(box,v)=>$$(box+' button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
+const setState=s=>{O.state=s;press('#states',s)};
+
+/* Pegel: echtes Mikrofon beim Zuhören, sonst ein nachgebildeter Sprachrhythmus */
+let mic=null,talk=0;
+O.onframe=t=>{
+  let l=0;const b=O.bands;
+  if(O.state==='listen'&&mic){
+    mic.an.getByteFrequencyData(mic.data);let sum=0;for(let i=0;i<16;i++){let m=0;for(let k=0;k<4+i;k++)m+=mic.data[2+Math.floor(i*i*.55)+k]||0;m/=(4+i)*255;b[i]+=(Math.min(1,m*1.5)-b[i])*.4;sum+=m}l=Math.min(1,sum/16*2.4);
+  }else if(O.state==='listen'||O.state==='speak'){
+    const v=O.state==='speak',syl=Math.max(0,Math.sin(t*(v?14:11)+Math.sin(t*2.3)*2)),phrase=.45+.55*Math.max(0,Math.sin(t*1.7+Math.sin(t*.6)*2)+.35);
+    l=Math.min(1,(.12+.88*syl)*phrase*(v?.75+talk*.4:.7));talk*=.92;
+    for(let i=0;i<16;i++){const n=.5+.5*Math.sin(t*(5+i*1.7)+i*i),g=Math.exp(-((i-4-3*Math.sin(t*1.9))**2)/34);b[i]+=(l*g*(.35+.65*n)*1.25-b[i])*.35}
+  }else for(let i=0;i<16;i++)b[i]*=.9;
+  O.level=l;
+};
+
+/* ---- Sprechen ---- */
+let run=0;const synth=window.speechSynthesis;
+function words(text){$('#vela').replaceChildren(...text.split(' ').flatMap((w,i)=>{const s=document.createElement('span');s.textContent=w;return i?[' ',s]:[s]}));return $$('#vela span')}
+const show=text=>words(text).forEach(s=>s.classList.add('on'));
+async function speak(text,id){
+  setState('speak');const el=words(text),upto=n=>{for(let i=0;i<=n&&i<el.length;i++)el[i].classList.add('on');talk=1};
+  let started=false,done=false;
+  if(cfg.voice&&synth){
+    synth.cancel();const u=new SpeechSynthesisUtterance(text),vs=synth.getVoices().filter(v=>/^de/i.test(v.lang));u.lang='de-DE';if(vs.length)u.voice=vs.find(v=>v.lang==='de-CH')||vs.find(v=>/natural|neural|google|premium/i.test(v.name))||vs[0];
+    u.onstart=()=>started=true;u.onboundary=e=>{if(id===run)upto(text.slice(0,e.charIndex).split(' ').length-1)};u.onend=u.onerror=()=>done=true;synth.speak(u);
+    for(let i=0;i<12&&!started&&!done&&id===run;i++)await wait(100);
+  }
+  if(started){const t0=performance.now();let lit=0;while(!done&&id===run&&performance.now()-t0<20000){await wait(90);const est=Math.floor((performance.now()-t0)/330);if(est>lit+2)upto(lit=est-1);else lit=$$('#vela .on').length}}
+  else{synth?.cancel();for(let i=0;i<el.length&&id===run;i++){upto(i);await wait(150+Math.min(260,el[i].textContent.length*24)+(/[.?!:]$/.test(el[i].textContent)?260:0))}}
+  if(id===run)upto(el.length);
+}
+const stop=()=>{run++;synth?.cancel();$$('.run').forEach(l=>l.classList.remove('run'));return run};
+async function greet(i){const id=stop();$('#you').textContent='';await speak(GREET[cfg.profile][i](),id);if(id===run){await wait(350);if(id===run)setState('idle')}}
+const mem={};                                                                 // aktuelle Werte der Fähigkeiten
+const memo=()=>mem[cfg.profile]??=SKILLS[cfg.profile].map(s=>({v:s[1],n:0}));
+let next=0;
+async function command(k){
+  const id=stop(),sk=SKILLS[cfg.profile][k],st=memo()[k],[ask,answer,val]=sk[2+st.n%2],li=$$('#skills li')[k];next=(k+1)%5;
+  li.classList.add('run');$('#vela').textContent='';$('#you').textContent='';setState('listen');await wait(calm?200:500);
+  const w=ask.split(' ');for(let i=0;i<w.length&&id===run;i++){$('#you').textContent=w.slice(0,i+1).join(' ');await wait(230)}
+  await wait(450);if(id!==run)return;setState('think');await wait(1900);if(id!==run)return;
+  st.v=val;st.n++;li.querySelector('i').textContent=val;li.querySelector('q').textContent=sk[2+st.n%2][0];
+  await speak(answer,id);if(id!==run)return;li.classList.remove('run');await wait(450);if(id===run)setState('idle');
+}
+/* Zustände einzeln ansehen: bleiben stehen, bis man etwas anderes wählt */
+const DEMO={idle:'',listen:'Ich höre zu.',think:'Einen Moment.',speak:'So klingt es, wenn ich spreche.'};
+$('#states').onclick=e=>{const b=e.target.closest('button');if(!b)return;stop();$('#you').textContent='';setState(b.dataset.v);DEMO[b.dataset.v]?show(DEMO[b.dataset.v]):show(GREET[cfg.profile][0]())};
+
+/* ---- Oberfläche ---- */
+function skills(){
+  $('#skills-t').textContent=cfg.profile==='stream'?'Im Stream':'Im Haus';
+  $('#skills').replaceChildren(...SKILLS[cfg.profile].map((s,k)=>{const li=document.createElement('li'),b=document.createElement('button');b.type='button';for(const [t,x] of [['b',s[0]],['i',memo()[k].v],['q',s[2+memo()[k].n%2][0]]]){const n=document.createElement(t);n.textContent=x;b.append(n)}b.onclick=()=>command(k);li.append(b);return li}));
+}
+$('#greet').replaceChildren(...[0,1,2].map(i=>{const b=document.createElement('button');b.type='button';b.className='pill';b.textContent='Begrüssung '+(i+1);b.onclick=()=>greet(i);return b}));
+$('#swatches').replaceChildren(...PALETTES.map(([n,a,b])=>{const x=document.createElement('button');x.type='button';x.title=n;x.setAttribute('aria-label',n);x.style.cssText=`--a:${a};--b:${b}`;x.onclick=()=>set({c1:a,c2:b});return x}));
+function set(o){Object.assign(cfg,o);save();apply()}
+function apply(){
+  root.style.setProperty('--c1',cfg.c1);root.style.setProperty('--c2',cfg.c2);
+  // Schrift auf der Hüllenfarbe: hell oder dunkel, je nach Kontrast
+  const [r,g,b]=[1,3,5].map(i=>(parseInt(cfg.c2.slice(i,i+2),16)/255)**2.2);root.style.setProperty('--on',.2126*r+.7152*g+.0722*b>.18?'#0b0b0c':'#fff');
+  Object.assign(O,{c1:cfg.c1,c2:cfg.c2,form:cfg.form,glow:+cfg.glow,tempo:+cfg.tempo});
+  for(const k of ['c1','c2','glow','tempo','bot','me'])if(document.activeElement!==$('#'+k))$('#'+k).value=cfg[k];$('#voice').checked=cfg.voice;
+  $$('#swatches button').forEach((x,i)=>x.setAttribute('aria-pressed',PALETTES[i][1]===cfg.c1&&PALETTES[i][2]===cfg.c2));
+  press('#form',cfg.form);press('#profile',cfg.profile);$('#brand').textContent=cfg.bot.trim()||'Vela';
+}
+$('#profile').onclick=e=>{const b=e.target.closest('button');if(!b)return;stop();setState('idle');set({profile:b.dataset.v});next=0;skills();$('#you').textContent='';show(GREET[cfg.profile][0]())};
+$('#form').onclick=e=>{const b=e.target.closest('button');if(b)set({form:b.dataset.v})};
+for(const k of ['c1','c2','glow','tempo','bot','me'])$('#'+k).oninput=e=>set({[k]:e.target.value});
+$('#voice').onchange=e=>{if(!e.target.checked)synth?.cancel();set({voice:e.target.checked})};
+addEventListener('keydown',e=>{if(e.target.matches('input')||e.metaKey||e.ctrlKey||e.altKey)return;const i='1234'.indexOf(e.key);if(e.key&&i>=0)$$('#states button')[i].click()});
+
+/* Kugel: antippen startet ein Beispiel, ziehen dreht sie */
+let drag=null;const hit=$('#hit');
+hit.onpointerdown=e=>{drag={x:e.clientX,y:O.yaw||0,moved:false};hit.setPointerCapture(e.pointerId)};
+hit.onpointermove=e=>{if(!drag)return;const d=e.clientX-drag.x;if(Math.abs(d)>6)drag.moved=true;O.yaw=drag.y+d*.008};
+hit.onpointerup=hit.onpointercancel=()=>{setTimeout(()=>drag=null)};
+hit.onclick=()=>{if(drag?.moved)return;command(next)};
+
+/* Mikrofon und OBS nur, wenn die Datei direkt im Browser läuft */
+const top_=(()=>{try{return self===top}catch{return false}})();
+$('#mic').hidden=!(top_&&navigator.mediaDevices?.getUserMedia);$('#obs').hidden=!top_;
+$('#mic').onclick=async()=>{
+  if(mic){mic.stream.getTracks().forEach(t=>t.stop());mic.ctx.close();mic=null;$('#mic').textContent='Mikrofon verwenden';$('#hint').textContent='Mikrofon ist aus.';return}
+  try{const stream=await navigator.mediaDevices.getUserMedia({audio:true}),ctx=new AudioContext(),an=ctx.createAnalyser();an.fftSize=512;an.smoothingTimeConstant=.6;ctx.createMediaStreamSource(stream).connect(an);
+    mic={stream,ctx,an,data:new Uint8Array(an.frequencyBinCount)};$('#mic').textContent='Mikrofon ausschalten';$('#hint').textContent='Die Kugel reagiert beim Zuhören auf deine Stimme. Es wird nichts aufgenommen.';$('[data-v=listen]').click()}
+  catch{$('#hint').textContent='Kein Zugriff auf das Mikrofon. Erlaube es in den Einstellungen des Browsers.'}
+};
+$('#obs').onclick=async()=>{
+  const q=new URLSearchParams({c1:cfg.c1.slice(1),c2:cfg.c2.slice(1),form:cfg.form,glow:cfg.glow,tempo:cfg.tempo}),url=location.href.split(/[?#]/)[0]+'?'+q+'#overlay';
+  try{await navigator.clipboard.writeText(url);$('#hint').textContent='Link kopiert. In OBS als Browserquelle einfügen, der Hintergrund ist transparent.'}catch{$('#hint').textContent=url}
+};
+
+/* Schnittstelle für später: vela.state('listen'), vela.say('Hallo'), vela.color('#..','#..') */
+window.vela={state:s=>{stop();setState(s)},say:async t=>{const id=stop();$('#you').textContent='';await speak(t,id);if(id===run)setState('idle')},color:(c1,c2)=>set({c1,c2}),orb};
+
+synth?.getVoices();apply();skills();setState('idle');if(orb){show(GREET[cfg.profile][0]());orb.start()}
+document.addEventListener('visibilitychange',()=>document.hidden?orb?.stop():orb?.start());
+}
+</script>
+</body>
+</html>
