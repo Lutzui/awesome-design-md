@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+out/
+turn/
+car.blend*
+m_*.png

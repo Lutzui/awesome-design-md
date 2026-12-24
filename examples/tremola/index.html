@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<title>Albula Tremola GT</title>
+<meta name="claude:search" content="Landingpage für den fiktiven Gran Turismo Albula Tremola GT. Man kann das Auto in 360 Grad drehen, zwischen drei Lackfarben wechseln, Occasionen und Fahrtermine ansehen und ein Probefahrt-Formular ausfüllen. Dunkles, filmisches Automobil-Design mit randlosen 3D-Renderings und roten Akzenten. Auch: Autowebsite, Sportwagen, Konfigurator, Produktseite.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Albula Tremola GT: Gran Turismo mit Frontmotor und Hinterradantrieb. Demo-Landingpage nach design-md/ferrari/DESIGN.md.">
+<link rel="preload" href="assets/inter.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Inter;src:url(assets/inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
+
+/* Tokens aus design-md/ferrari/DESIGN.md, gleiche Namen */
+:root{
+  color-scheme:dark;
+  --primary:#da291c;--primary-active:#b01e0a;--primary-hover:#9d2211;
+  --ink:#fff;--body:#969696;--body-on-light:#181818;
+  --hairline:#303030;--hairline-on-light:#d2d2d2;
+  --canvas:#181818;--canvas-elevated:#303030;--canvas-light:#fff;--surface-soft-light:#f7f7f7;
+  --focus:#f6e500;
+  --xxxs:4px;--xxs:8px;--xs:16px;--sm:24px;--md:32px;--lg:48px;--xl:64px;--xxl:96px;--super:128px;
+  --gutter:var(--lg);
+  /* Bewegung fehlt im DESIGN.md, hier ergänzt */
+  --ease:cubic-bezier(.16,1,.3,1);--fast:160ms;--slow:1800ms
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:64px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--canvas);color:var(--body);font:400 14px/1.5 Inter,-apple-system,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+img,canvas{display:block;max-width:100%;height:auto}
+h1,h2,h3,p,ul,dl,dd{margin:0;padding:0}
+ul{list-style:none}
+a{color:inherit;text-decoration:none}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+
+/* Typografie-Rollen */
+h1{font-size:80px;font-weight:500;line-height:1.05;letter-spacing:-1.6px;color:var(--ink)}
+h2{font-size:36px;font-weight:500;line-height:1.2;letter-spacing:-.36px;color:var(--ink);text-wrap:balance}
+h3{font-size:18px;font-weight:700;line-height:1.2;color:var(--ink)}
+.lead{font-size:16px;font-weight:500;line-height:1.4;letter-spacing:.08px;color:var(--ink)}
+.label{font-size:11px;font-weight:600;line-height:1.4;letter-spacing:1.1px;text-transform:uppercase;color:var(--body)}
+.caption{font-size:12px;line-height:1.4}
+
+.wrap{max-width:calc(1280px + 2*var(--gutter));margin-inline:auto;padding-inline:var(--gutter)}
+.band{padding-block:var(--xxl)}
+.head{display:grid;gap:var(--xs);max-width:640px;margin-bottom:var(--lg)}
+
+/* Buttons: immer 0px Radius */
+.btn{display:inline-flex;align-items:center;justify-content:center;height:48px;padding:0 32px;border:1px solid transparent;border-radius:0;background:none;font-size:14px;font-weight:700;line-height:1;letter-spacing:1.4px;text-transform:uppercase;white-space:nowrap;cursor:pointer;color:var(--ink);transition:background-color var(--fast),color var(--fast),border-color var(--fast)}
+.btn.primary{background:var(--primary)}
+.btn.primary:hover{background:var(--primary-hover)}.btn.primary:active{background:var(--primary-active)}
+.btn.outline{border-color:currentColor}
+.btn.outline:hover{background:var(--ink);border-color:var(--ink);color:var(--canvas)}
+.btn.text{padding:0;height:48px;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}
+.btn.text:hover{text-decoration-thickness:2px}
+.actions{display:flex;flex-wrap:wrap;gap:var(--xs)}
+
+/* Navigation */
+header{position:sticky;top:0;z-index:10;background:var(--canvas)}
+header .wrap{display:flex;align-items:center;height:64px;gap:var(--lg)}
+.mark{display:flex;align-items:center;height:48px;font-size:18px;font-weight:700;letter-spacing:4px;color:var(--ink)}
+.mark svg{width:26px;height:22px;margin-right:12px;fill:var(--primary)}
+nav{display:flex;gap:var(--md);flex:1}
+nav a,.navcta{display:flex;align-items:center;height:48px;font-size:13px;font-weight:600;letter-spacing:.65px;text-transform:uppercase;color:var(--ink)}
+nav a{border-bottom:1px solid transparent}nav a:hover{border-color:var(--ink)}
+.navcta{background:none;border:0;padding:0;cursor:pointer}
+.burger{display:none}
+
+/* Hero */
+.hero{position:relative;height:calc(100svh - 64px);min-height:560px;max-height:1000px;overflow:hidden;background:var(--canvas)}
+.hero img{width:100%;height:100%;object-fit:cover;object-position:50% 40%;animation:settle var(--slow) var(--ease) both}
+@keyframes settle{from{transform:scale(1.05)}}
+.hero::after,.cinema::after{content:"";position:absolute;inset:auto 0 0;height:50%;background:linear-gradient(180deg,#18181800,#181818b0 62%,#181818);pointer-events:none}
+.over{position:absolute;inset:auto 0 0;z-index:1;padding-bottom:var(--lg)}
+.over .wrap{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:var(--sm) var(--lg)}
+.over h1+p,.over h2+p{margin-top:var(--xs)}
+
+/* 360-Grad-Ansicht */
+.stage{position:relative;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.stage:active{cursor:grabbing}
+.stage canvas{width:100%;aspect-ratio:2/1}
+.controls{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:var(--lg)}
+.finish{display:flex;gap:var(--xs)}
+.finish button{display:flex;align-items:center;gap:12px;height:48px;padding:0 var(--xs) 0 12px;background:none;border:1px solid var(--hairline);cursor:pointer;color:var(--ink);font-size:14px;transition:border-color var(--fast)}
+.finish button:hover{border-color:var(--body)}
+.finish button[aria-pressed=true]{border-color:var(--ink)}
+.finish i{width:24px;height:24px;background:var(--c)}
+input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:48px;background:none;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:1px;background:var(--body)}
+input[type=range]::-moz-range-track{height:1px;background:var(--body)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:16px;margin-top:-8px;background:var(--ink);border:0;border-radius:0}
+input[type=range]::-moz-range-thumb{width:32px;height:16px;background:var(--ink);border:0;border-radius:0}
+.deg{min-width:44px;text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
+
+.specs{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:var(--md);margin-top:var(--xl);padding-top:var(--sm);border-top:1px solid var(--hairline)}
+.specs div{display:flex;flex-direction:column-reverse;gap:var(--xxs);padding-block:var(--sm)}
+.specs dd{font-size:80px;font-weight:700;line-height:1;letter-spacing:-1.6px;color:var(--ink);white-space:nowrap}
+.specs small{font-size:18px;letter-spacing:0;margin-left:6px}
+
+/* Rotes Band */
+.livery{background:var(--primary);color:var(--ink)}
+.livery .wrap{display:grid;grid-template-columns:7fr 5fr;gap:var(--lg);align-items:end}
+.livery p{font-size:16px;font-weight:500;line-height:1.5;max-width:46ch}
+
+/* Vollformat und Fotokarten */
+.cinema{position:relative;overflow:hidden}
+.cinema img{width:100%;height:min(56.25vw,88svh);min-height:520px;object-fit:cover}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--sm)}
+.cards img{width:100%;aspect-ratio:4/5;object-fit:cover}
+.cards h3{margin:var(--sm) 0 var(--xxs)}
+.cards p{max-width:42ch}
+
+/* Helles Band */
+.light{background:var(--canvas-light);color:#666}
+.light h2,.light h3,.light .btn{color:var(--body-on-light)}
+.light .btn.outline:hover{background:var(--body-on-light);border-color:var(--body-on-light);color:#fff}
+.light :focus-visible{outline-color:var(--body-on-light)}
+.listing{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sm)}
+.listing li{display:flex;flex-direction:column;border:1px solid var(--hairline-on-light)}
+.listing img{width:100%;aspect-ratio:3/2;object-fit:cover;background:var(--surface-soft-light)}
+.listing div{display:flex;flex-direction:column;flex:1;padding:var(--sm)}
+.listing h3{margin-bottom:var(--xxs)}
+.listing b{margin-top:var(--sm);font-size:18px;color:var(--body-on-light)}
+.listing .btn{align-self:flex-start}
+.light .caption{margin-top:var(--sm)}
+
+/* Termine */
+.rows li{display:grid;grid-template-columns:200px 1fr 160px 150px;gap:var(--md);align-items:center;padding-block:var(--xs);border-top:1px solid var(--hairline)}
+.rows li:last-child{border-bottom:1px solid var(--hairline)}
+.rows time,.rows h3{color:var(--ink)}
+.rows .btn{justify-self:end}
+.badge{justify-self:start;padding:4px 12px;border-radius:9999px;background:var(--canvas-elevated);color:var(--ink)}
+
+/* Newsletter, Abschluss, Footer */
+.news{display:grid;grid-template-columns:5fr 7fr;gap:var(--md);align-items:center;margin-top:var(--xl);padding:var(--md);border-radius:4px;background:var(--canvas-elevated);color:#d2d2d2}
+.news form{display:flex;gap:var(--xs)}
+.news h3{margin-bottom:var(--xxs)}
+.field{display:grid;gap:var(--xxs)}
+.input{width:100%;height:48px;padding:0 16px;border:1px solid #666;border-radius:4px;background:var(--canvas);color:var(--ink);font-size:16px}
+.close{text-align:center}
+.close .wrap{display:grid;justify-items:center;gap:var(--md)}
+footer{border-top:1px solid var(--hairline);padding-block:var(--xl) var(--lg);font-size:13px}
+footer .wrap{display:grid;grid-template-columns:repeat(4,1fr) 1.6fr;gap:var(--lg)}
+footer .label{color:var(--ink);margin-bottom:var(--xs)}
+footer li a,footer li button{display:inline-flex;align-items:center;min-height:32px;background:none;border:0;padding:0;cursor:pointer;color:var(--body)}
+footer li :is(a,button):hover{color:var(--ink)}
+
+/* Dialog */
+dialog{width:min(520px,calc(100vw - 32px));max-height:calc(100svh - 32px);overflow:auto;padding:var(--md);border:1px solid var(--hairline);border-radius:12px;background:var(--canvas);color:var(--body)}
+dialog::backdrop{background:#000000b8}
+dialog form{display:grid;gap:var(--sm);margin-top:var(--sm)}
+dialog h2{font-size:26px;line-height:1.3;letter-spacing:.195px}
+dialog .top{display:flex;justify-content:space-between;align-items:start;gap:var(--xs)}
+.x{flex:none;width:44px;height:44px;margin:-6px -10px 0 0;background:none;border:0;cursor:pointer;color:var(--ink)}
+.x svg{width:20px;stroke:currentColor;stroke-width:1.5}
+[role=status]:empty{display:none}
+[role=status]{color:var(--ink)}
+
+@media(max-width:1100px){
+  :root{--gutter:var(--md)}
+  h1{font-size:56px;letter-spacing:-1.12px}
+  .specs dd{font-size:56px;letter-spacing:-1.12px}
+  .listing{grid-template-columns:repeat(2,1fr)}
+  .controls{gap:var(--sm)}
+  footer .wrap{grid-template-columns:repeat(2,1fr)}
+  footer .about{grid-column:1/-1;max-width:60ch}
+}
+@media(max-width:860px){
+  header .wrap{justify-content:space-between}
+  .burger{display:grid;place-items:center;width:48px;height:48px;margin-right:-12px;background:none;border:0;cursor:pointer;color:var(--ink)}
+  .burger svg{width:24px;stroke:currentColor;stroke-width:1.5}
+  .navcta{display:none}
+  nav{position:absolute;inset:64px 0 auto;display:none;flex-direction:column;gap:0;padding:0 var(--gutter) var(--sm);background:var(--canvas);border-bottom:1px solid var(--hairline)}
+  nav.open{display:flex}nav a{height:56px;border-bottom:1px solid var(--hairline)}
+  .controls{grid-template-columns:1fr auto}
+  .finish{grid-column:1/-1}
+  .specs{grid-template-columns:repeat(2,1fr);gap:0 var(--md)}
+  .livery .wrap,.news{grid-template-columns:1fr}
+  .rows li{grid-template-columns:1fr auto;gap:var(--xxs) var(--xs)}
+  .rows li>div{grid-column:1/-1}
+}
+@media(max-width:640px){
+  :root{--gutter:var(--xs);--xxl:64px;--xl:48px}
+  h1{font-size:40px;letter-spacing:-.8px}h2{font-size:28px}
+  .over{padding-bottom:var(--md)}.over .actions,.over .actions .btn{width:100%}
+  .btn{padding-inline:20px}
+  .cinema img{height:100vw;min-height:0;object-position:38% 50%}.cinema::after{inset:50vw 0 auto;height:50vw}.cinema .over{position:relative;margin-top:-8px}
+  .stage{margin-inline:calc(-1*var(--gutter))}
+  .finish{gap:var(--xxs)}.finish button{flex:1;justify-content:center;padding:0 8px;gap:8px}.finish i{width:16px;height:16px}
+  .specs dd{font-size:44px;letter-spacing:-.88px}.specs small{font-size:14px}
+  .cards{grid-template-columns:1fr;gap:var(--lg)}
+  .listing{grid-template-columns:1fr}
+  .news{padding:var(--sm)}.news form{flex-direction:column}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="mark" href="#top" aria-label="Albula, zum Seitenanfang"><svg viewBox="0 0 26 22" aria-hidden="true"><path d="M0 22 13 0l13 22h-6.2L13 10.4 6.2 22z"/></svg>ALBULA</a>
+    <nav id="nav" aria-label="Hauptmenü">
+      <a href="#modell">Modell</a><a href="#details">Details</a><a href="#occasionen">Occasionen</a><a href="#termine">Fahrtermine</a>
+    </nav>
+    <button class="navcta" type="button" data-book>Probefahrt</button>
+    <button class="burger" type="button" aria-label="Menü" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 8h18M3 16h18"/></svg></button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <picture>
+      <source media="(max-width:640px)" srcset="assets/hero-tall.webp">
+      <img src="assets/hero.webp" width="2400" height="1350" alt="Roter Gran Turismo in einer Lawinengalerie, hinter den Betonpfeilern liegen Bergkämme im Dunst" fetchpriority="high">
+    </picture>
+    <div class="over"><div class="wrap">
+      <div>
+        <h1>Tremola GT</h1>
+        <p class="lead">Frontmotor, Hinterradantrieb, 1'465 Kilogramm. Von Hand gebaut im Engadin.</p>
+      </div>
+      <div class="actions">
+        <button class="btn primary" type="button" data-book>Probefahrt anfragen</button>
+        <a class="btn outline" href="#modell">360° ansehen</a>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="band" id="modell"><div class="wrap">
+    <div class="head">
+      <h2>Einmal rundherum</h2>
+      <p>Mit der Maus oder dem Finger ziehen. Drei Lacke stehen ab Werk zur Wahl.</p>
+    </div>
+    <div class="stage" id="stage"><canvas id="car" width="1200" height="600" role="img" aria-label="Tremola GT, drehbare Studioansicht"></canvas></div>
+    <div class="controls">
+      <div class="finish" id="finish" role="group" aria-label="Lackfarbe">
+        <button type="button" data-f="rosso" aria-pressed="true"><i style="--c:#b3140b"></i>Passrot</button>
+        <button type="button" data-f="grigio" aria-pressed="false"><i style="--c:#73777a"></i>Granit</button>
+        <button type="button" data-f="bianco" aria-pressed="false"><i style="--c:#e9e9e6"></i>Firn</button>
+      </div>
+      <input type="range" id="angle" min="0" max="350" step="10" value="40" aria-label="Drehwinkel in Grad">
+      <span class="deg" id="deg">40°</span>
+    </div>
+    <dl class="specs">
+      <div><dt class="label">Leistung</dt><dd>612<small>PS</small></dd></div>
+      <div><dt class="label">0 bis 100 km/h</dt><dd>3.5<small>s</small></dd></div>
+      <div><dt class="label">Trockengewicht</dt><dd>1'465<small>kg</small></dd></div>
+      <div><dt class="label">Höchsttempo</dt><dd>318<small>km/h</small></dd></div>
+    </dl>
+  </div></section>
+
+  <section class="band livery"><div class="wrap">
+    <h2>Eine Karosserie braucht 190&nbsp;Stunden. Deshalb entstehen in Samedan nur 120&nbsp;Autos im Jahr.</h2>
+    <p>Die Aluminiumhaut wird über Holzformen gezogen, von Hand geglättet und in elf Schichten lackiert. Wer bestellt, kann sein Auto in jeder Phase in der Halle besuchen.</p>
+  </div></section>
+
+  <section id="details">
+    <div class="cinema">
+      <img src="assets/rear.webp" width="2000" height="1125" loading="lazy" alt="Heckansicht des Tremola GT mit durchgehendem Leuchtband">
+      <div class="over"><div class="wrap"><div>
+        <h2>Das Heck endet in einer Kante</h2>
+        <p class="lead">Sie ersetzt den Spoiler und drückt bei 250 km/h mit 90 Kilogramm auf die Hinterachse.</p>
+      </div></div></div>
+    </div>
+    <div class="band"><div class="wrap"><ul class="cards">
+      <li><img src="assets/lamp.webp" width="960" height="1200" loading="lazy" alt="Tagfahrlicht als schmale Linie in der Front"><h3>Tagfahrlicht, 13 Millimeter hoch</h3><p>Die Lichtlinie sitzt in einer schwarzen Fuge und folgt der Wölbung der Front.</p></li>
+      <li><img src="assets/wheel.webp" width="960" height="1200" loading="lazy" alt="Vorderrad mit sieben Doppelspeichen"><h3>Geschmiedete Räder, sieben Doppelspeichen</h3><p>21 Zoll, 9.8 Kilogramm pro Rad. Dahinter arbeitet eine Bremse aus Karbonkeramik.</p></li>
+      <li><img src="assets/tail.webp" width="960" height="1200" loading="lazy" alt="Rückleuchte und Schriftzug am Heck"><h3>Rückleuchte ohne Unterbruch</h3><p>Ein einziges Leuchtband läuft von Radhaus zu Radhaus. Darunter steht nur der Name.</p></li>
+    </ul></div></div>
+  </section>
+
+  <section class="band light" id="occasionen"><div class="wrap">
+    <div class="head">
+      <h2>Occasionen aus erster Hand</h2>
+      <p>Jedes Auto kommt aus der eigenen Werkstatt zurück und hat zwei Jahre Garantie.</p>
+    </div>
+    <ul class="listing" id="listing"></ul>
+    <p class="caption">Fahrzeuge und Preise sind Beispieldaten.</p>
+  </div></section>
+
+  <section class="band" id="termine"><div class="wrap">
+    <div class="head">
+      <h2>Fahrtermine 2027</h2>
+      <p>Ein halber Tag auf dem Pass, mit Instruktor und Mittagessen. Maximal acht Autos pro Termin.</p>
+    </div>
+    <ul class="rows" id="rows"></ul>
+    <div class="news">
+      <div><h3>Neue Termine per E-Mail</h3><p>Vier Nachrichten im Jahr, jederzeit abbestellbar.</p></div>
+      <div>
+        <form id="news"><input class="input" id="news-mail" type="email" required autocomplete="email" placeholder="name@beispiel.ch" aria-label="E-Mail-Adresse"><button class="btn primary">Anmelden</button></form>
+        <p role="status" id="news-ok"></p>
+      </div>
+    </div>
+  </div></section>
+
+  <section class="band close"><div class="wrap">
+    <h2>Fahren Sie den Tremola GT, bevor Sie ihn bestellen</h2>
+    <button class="btn primary" type="button" data-book>Probefahrt anfragen</button>
+  </div></section>
+</main>
+
+<footer><div class="wrap">
+  <div><p class="label">Tremola GT</p><ul><li><a href="#modell">360°-Ansicht</a></li><li><a href="#modell">Technische Daten</a></li><li><a href="#details">Details</a></li></ul></div>
+  <div><p class="label">Kaufen</p><ul><li><a href="#occasionen">Occasionen</a></li><li><button type="button" data-book>Probefahrt</button></li></ul></div>
+  <div><p class="label">Erleben</p><ul><li><a href="#termine">Fahrtermine</a></li><li><a href="#termine">Newsletter</a></li></ul></div>
+  <div><p class="label">Manufaktur</p><p>Albula Automobili<br>7503 Samedan<br>+41 81 555 01 20</p></div>
+  <div class="about"><p class="label">Über diese Demo</p><p>Albula ist eine erfundene Marke ohne Verbindung zu Ferrari. Farben, Abstände und Regeln stammen aus design-md/ferrari/DESIGN.md. Alle Bilder sind eigene Renderings aus Blender.</p></div>
+</div></footer>
+
+<dialog id="book" aria-labelledby="book-t">
+  <div class="top"><h2 id="book-t">Probefahrt anfragen</h2><button class="x" type="button" aria-label="Schliessen"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m4 4 12 12M16 4 4 16"/></svg></button></div>
+  <form id="book-form">
+    <div class="field"><label for="b-name">Name</label><input class="input" id="b-name" required autocomplete="name"></div>
+    <div class="field"><label for="b-mail">E-Mail</label><input class="input" id="b-mail" type="email" required autocomplete="email"></div>
+    <div class="field"><label for="b-what">Anlass</label><select class="input" id="b-what"></select></div>
+    <button class="btn primary">Anfrage senden</button>
+  </form>
+  <p role="status" id="book-ok"></p>
+</dialog>
+
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/* Inhalte */
+const cars=[
+  ['car-granit','Tremola GT','Granit',2025,"8'400","248'000"],
+  ['car-basalt','Tremola GT','Basalt',2024,"21'900","219'000"],
+  ['car-firn','Tremola GT','Firn',2025,"5'100","256'000"],
+  ['car-passrot','Tremola GT Clubsport','Passrot',2026,"1'200","312'000"]];
+$('#listing').innerHTML=cars.map(([img,name,lack,year,km,chf])=>`<li><img src="assets/${img}.webp" width="960" height="640" loading="lazy" alt="${name} in ${lack}"><div><h3>${name}</h3><p>${lack}, ${year}<br>${km} km</p><b>CHF ${chf}</b><button class="btn text" type="button" data-book="Occasion: ${name}, ${lack} ${year}">Anfragen</button></div></li>`).join('');
+const dates=[
+  ['2027-04-17','Samstag, 17. April','Julierpass','Tiefencastel bis Silvaplana, 44 km',0],
+  ['2027-05-29','Samstag, 29. Mai','Berninapass','Pontresina bis Poschiavo, 34 km',2],
+  ['2027-06-19','Samstag, 19. Juni','Tremola','Airolo bis Gotthard-Hospiz auf Kopfstein, 13 km',5],
+  ['2027-08-28','Samstag, 28. August','Albulapass','La Punt bis Bergün, 23 km',8]];
+$('#rows').innerHTML=dates.map(([iso,day,name,route,free])=>`<li><time datetime="${iso}">${day}</time><div><h3>${name}</h3><p>${route}</p></div><span class="badge label">${free?free+' Plätze frei':'Ausgebucht'}</span>${free?`<button class="btn text" type="button" data-book="Fahrtermin: ${name}, ${day}">Anmelden</button>`:'<span></span>'}</li>`).join('');
+
+/* Menü */
+const burger=$('.burger'),nav=$('#nav');
+const menu=o=>{nav.classList.toggle('open',o);burger.setAttribute('aria-expanded',o)};
+burger.onclick=()=>menu(!nav.classList.contains('open'));
+nav.onclick=()=>menu(false);
+addEventListener('keydown',e=>e.key==='Escape'&&menu(false));
+
+/* Probefahrt-Dialog */
+const dlg=$('#book'),form=$('#book-form'),what=$('#b-what'),ok=$('#book-ok');
+const topics=['Probefahrt im Engadin',...dates.filter(d=>d[4]).map(d=>`Fahrtermin: ${d[2]}, ${d[1]}`),...cars.map(c=>`Occasion: ${c[1]}, ${c[2]} ${c[3]}`)];
+what.replaceChildren(...topics.map(t=>new Option(t)));
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-book]');if(!b)return;
+  what.value=b.dataset.book||topics[0];form.hidden=false;form.style.display='';ok.textContent='';menu(false);dlg.showModal();
+});
+$('.x',dlg).onclick=()=>dlg.close();
+dlg.onclick=e=>e.target===dlg&&dlg.close();
+form.onsubmit=e=>{e.preventDefault();ok.textContent=`Danke, ${$('#b-name').value}. Das ist eine Demo, es wurde nichts verschickt.`;form.reset();form.style.display='none'};
+$('#news').onsubmit=e=>{e.preventDefault();e.target.reset();e.target.style.display='none';$('#news-ok').textContent='Danke. Das ist eine Demo, die Adresse wurde nicht gespeichert.'};
+
+/* 360-Grad-Ansicht: 36 Renderings pro Lack, 10 Grad Schritt */
+const N=36,cv=$('#car'),cx=cv.getContext('2d'),range=$('#angle'),deg=$('#deg'),stage=$('#stage'),sets={};
+let finish='rosso',pos=4,shown=null,fade=0;
+const mod=i=>((Math.round(i)%N)+N)%N;
+function frame(f,i){
+  const s=sets[f]??={};if(s[i])return s[i];
+  const im=new Image();im.onload=()=>{im.ok=1;if(f===finish&&i===mod(pos))draw()};im.src=`assets/turn/${f}-${String(i*10).padStart(3,'0')}.webp`;return s[i]=im;
+}
+function draw(){
+  const i=mod(pos),im=frame(finish,i);range.value=i*10;deg.textContent=i*10+'°';
+  if(!im.ok)return;                       // letztes Bild bleibt stehen, bis das neue da ist
+  const swap=shown&&shown.f!==finish&&!calm;
+  if(swap){const old=shown.im,t0=performance.now(),id=++fade;
+    const step=t=>{if(id!==fade)return;const k=Math.min(1,(t-t0)/280);cx.globalAlpha=1;cx.drawImage(old,0,0,1200,600);cx.globalAlpha=k;cx.drawImage(im,0,0,1200,600);cx.globalAlpha=1;if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step);
+  }else{fade++;cx.drawImage(im,0,0,1200,600)}
+  shown={f:finish,im};
+}
+function loadAll(f){for(let k=0;k<N;k++)frame(f,mod(pos+(k%2?-1:1)*Math.ceil(k/2)))}
+let spin=0,touched=calm;
+const stop=()=>{touched=true;cancelAnimationFrame(spin)};
+range.oninput=()=>{stop();pos=range.value/10;draw()};
+let grab=null;
+stage.onpointerdown=e=>{if(e.button)return;stop();grab={x:e.clientX,p:pos};stage.setPointerCapture(e.pointerId)};
+stage.onpointermove=e=>{if(!grab)return;pos=grab.p+(e.clientX-grab.x)/stage.clientWidth*N*.8;draw()};
+stage.onpointerup=stage.onpointercancel=()=>{grab=null;pos=mod(pos)};
+stage.ondragstart=e=>e.preventDefault();
+$('#finish').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;finish=b.dataset.f;
+  $$('button',e.currentTarget).forEach(x=>x.setAttribute('aria-pressed',x===b));draw();loadAll(finish);
+};
+draw();
+const seen=new IntersectionObserver(([e])=>{
+  if(!e.isIntersecting)return;seen.disconnect();loadAll(finish);
+  const wait=()=>{                        // einmal eindrehen, sobald alle Bilder geladen sind
+    if(touched||finish!=='rosso')return;
+    if(Object.values(sets.rosso).filter(i=>i.ok).length<N){setTimeout(wait,120);return}
+    const t0=performance.now(),from=pos-14,to=pos;
+    const go=t=>{const k=Math.min(1,(t-t0)/2400);pos=from+(to-from)*(1-(1-k)**4);draw();if(k<1)spin=requestAnimationFrame(go);else pos=mod(pos)};
+    spin=requestAnimationFrame(go);
+  };wait();
+},{rootMargin:'0px 0px -35% 0px'});
+seen.observe(stage);
+}
+</script>
+</body>
+</html>
