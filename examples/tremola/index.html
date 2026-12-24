@@ -6,7 +6,6 @@
 <meta name="claude:search" content="Landingpage für den fiktiven Gran Turismo Albula Tremola GT. Man kann das Auto in 360 Grad drehen, zwischen drei Lackfarben wechseln, Occasionen und Fahrtermine ansehen und ein Probefahrt-Formular ausfüllen. Dunkles, filmisches Automobil-Design mit randlosen 3D-Renderings und roten Akzenten. Auch: Autowebsite, Sportwagen, Konfigurator, Produktseite.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Albula Tremola GT: Gran Turismo mit Frontmotor und Hinterradantrieb. Demo-Landingpage nach design-md/ferrari/DESIGN.md.">
-<link rel="preload" href="assets/inter.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:Inter;src:url(assets/inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
 
@@ -353,7 +352,7 @@ document.addEventListener('click',e=>{
   what.value=b.dataset.book||topics[0];form.hidden=false;form.style.display='';ok.textContent='';menu(false);dlg.showModal();
 });
 $('.x',dlg).onclick=()=>dlg.close();
-dlg.onclick=e=>e.target===dlg&&dlg.close();
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 form.onsubmit=e=>{e.preventDefault();ok.textContent=`Danke, ${$('#b-name').value}. Das ist eine Demo, es wurde nichts verschickt.`;form.reset();form.style.display='none'};
 $('#news').onsubmit=e=>{e.preventDefault();e.target.reset();e.target.style.display='none';$('#news-ok').textContent='Danke. Das ist eine Demo, die Adresse wurde nicht gespeichert.'};
 

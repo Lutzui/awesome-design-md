@@ -14,7 +14,10 @@ for p in sorted(glob.glob(SRC+'/turn/*_*.png')):
     im=np.asarray(Image.open(p).convert('RGB')).astype(np.float32); h,w,_=im.shape
     im=C+im*(1-C/255)                                       # Schwarz = Canvas-Token #181818
     x=np.linspace(0,1,w)[None,:]; y=np.linspace(0,1,h)[:,None]
-    m=ss(0,.05,x)*ss(0,.05,1-x)*ss(0,.22,1-y)*ss(0,.08,y)
+    # Boden läuft elliptisch in die Seitenfarbe aus, das Auto selbst bleibt über seine Maske unberührt
+    floor=(1-ss(.35,1,np.hypot((x-.5)/.50,(y-.70)/.30)))*ss(.40,.62,y)
+    car=np.asarray(Image.open(f'{SRC}/turn/mask/{a}.png'))[...,3].astype(np.float32)/255
+    m=np.maximum(floor,car)
     im=C+(im-C)*m[...,None]
     Image.fromarray(np.clip(im+.5,0,255).astype(np.uint8)).save(o,quality=80,method=6)
 for i,o in enumerate(('granit','basalt','firn','passrot')):
