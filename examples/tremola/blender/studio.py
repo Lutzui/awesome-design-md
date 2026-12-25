@@ -12,8 +12,8 @@ if sys.argv[1]=='turn':
     for a in range(int(a0),int(a1),int(st)):
         rig.rotation_euler=(0,0,-math.radians(a)); shot(f'{HERE}/turn/{key}_{a:03d}.png')
 else:
-    w,sp=int(sys.argv[2]),int(sys.argv[3]); studio(False); view('AgX - Medium High Contrast',.25); cycles(sp,w,w*2//3)
+    w,sp=int(sys.argv[2]),int(sys.argv[3]); studio(False); view('AgX - Medium High Contrast',.15); cycles(sp,w,w*2//3)
     os.makedirs(HERE+'/out',exist_ok=True)
-    for i,(k,l,t,f) in enumerate((('grigio',(-6.6,-4.2,1.35),(-.05,0,.52),50),('nero',(6.6,-4.4,1.5),(.05,0,.52),50),('bianco',(0,-9.5,1.1),(0,0,.52),62),('rosso',(-7.6,-2.2,1.2),(-.1,0,.52),52))):
+    for i,(k,l,t,f) in enumerate(LISTE):
         if len(sys.argv)>4 and str(i) not in sys.argv[4]: continue
-        setcol(k); cam(l,t,f); shot(f'{HERE}/out/l_{i}.png')
+        setcol(k); look.S.view_settings.exposure=.60 if k=='bianco' else .15; cam(l,t,f); shot(f'{HERE}/out/l_{i}.png')

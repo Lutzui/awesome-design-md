@@ -32,5 +32,7 @@ for i,o in enumerate(('granit','basalt','firn','passrot')):
     p=f'{SRC}/out/l_{i}.png'
     if not os.path.exists(p): continue
     im=np.asarray(Image.open(p)).astype(np.float32); h,w,_=im.shape; a=im[...,3]/255
-    x=np.linspace(0,1,w)[None,:]; sh=(im[...,:3].max(-1)<6); a=np.where(sh,a*.55*ss(0,.16,x)*ss(0,.16,1-x),a)[...,None]
-    Image.fromarray((im[...,:3]*a+247*(1-a)+.5).clip(0,255).astype(np.uint8)).save(f'{DST}/car-{o}.webp',quality=86,method=6)
+    car=np.asarray(Image.open(f'{SRC}/out/m_{i}.png').resize((w,h),Image.LANCZOS))[...,3].astype(np.float32)/255
+    x=np.linspace(0,1,w)[None,:]; schatten=np.maximum(a-car,0)*.55*ss(0,.16,x)*ss(0,.16,1-x)   # nur der Boden wird aufgehellt, Schwarz am Auto bleibt schwarz
+    deck=(np.minimum(a,car)+schatten)[...,None]
+    Image.fromarray((im[...,:3]*a[...,None]+247*(1-deck)+.5).clip(0,255).astype(np.uint8)).save(f'{DST}/car-{o}.webp',quality=86,method=6)

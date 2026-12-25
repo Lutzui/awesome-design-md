@@ -106,10 +106,10 @@ def studio(dark=True):
         area((0,.3,3.7),(0,0,0),7.5,.28,210,(1,.97,.94)); area((0,4.8,3.9),(0,0,.7),8,.22,150,(.95,.97,1)); area((0,-5.0,2.5),(0,0,.5),7.5,.26,120,(1,.97,.94)); area((0,-6.0,.35),(0,0,.45),7,.16,26,(.95,.97,1))
         for x in (-6.5,6.5): area((x,0,1.7),(0,0,.6),.30,2.6,60)
     else:
-        fl=simple('White',(.80,.80,.80),.5); bpy.ops.mesh.primitive_plane_add(size=300); o=bpy.context.object; o.data.materials.append(fl); o.is_shadow_catcher=True; bpy.context.scene.render.film_transparent=True
+        fl=simple('White',(.30,.30,.30),.6); bpy.ops.mesh.primitive_plane_add(size=300); o=bpy.context.object; o.data.materials.append(fl); o.is_shadow_catcher=True; bpy.context.scene.render.film_transparent=True
         world((1,1,1),1); w=bpy.context.scene.world.node_tree; lp=w.nodes.new('ShaderNodeLightPath'); mr=w.nodes.new('ShaderNodeMapRange')
-        mr.inputs[3].default_value,mr.inputs[4].default_value=.30,1.02; w.links.new(lp.outputs['Is Camera Ray'],mr.inputs[0]); w.links.new(mr.outputs[0],w.nodes['Background'].inputs[1])
-        area((0,0,5),(0,0,0),9,3.2,760); area((-2,-6.5,2.4),(0,0,.5),7,.7,130)
+        mr.inputs[3].default_value,mr.inputs[4].default_value=.13,1.02; w.links.new(lp.outputs['Is Camera Ray'],mr.inputs[0]); w.links.new(mr.outputs[0],w.nodes['Background'].inputs[1])
+        area((0,.6,5),(0,0,0),9,1.1,520); area((-2,-6.5,2.4),(0,0,.5),7,.35,90)   # schmal, damit der Lack Tiefe behält
 def setlamps(k):
     for n in ('LED','Linse','Tail','Tail2'):
         i=bpy.data.materials[n].node_tree.nodes['Principled BSDF'].inputs['Emission Strength']; i.default_value*=k

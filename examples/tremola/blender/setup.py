@@ -3,6 +3,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from car import *
 from mathutils import Vector
 S = bpy.context.scene
+# Lack, Kamera, Ziel, Brennweite der vier freigestellten Autos
+LISTE=(('grigio',(-6.6,-4.2,1.35),(-.05,0,.52),50),('nero',(6.6,-4.4,1.5),(.05,0,.52),50),('bianco',(0,-9.5,1.1),(0,0,.52),62),('rosso',(-7.6,-2.2,1.2),(-.1,0,.52),52))
 def reset():
     for o in list(bpy.data.objects): bpy.data.objects.remove(o)
 def cycles(samples, w, h):
